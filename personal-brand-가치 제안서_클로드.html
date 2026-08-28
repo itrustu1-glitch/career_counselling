@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>퍼스널 브랜드 설계도 — UNPERSONAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:#050B1E; --surface:#0A1428; --card:#0F1B36; --card2:#142244;
+    --border:#1E3055; --text:#EAF2FF; --muted:#7C8DB5;
+    --neon:#E8FF3A; --neon-dim:#E8FF3A22;
+    --blue:#4D9FFF; --cyan:#37D5FF; --indigo:#7C93FF; --sky:#9BD1FF; --mint:#4AF2C8;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Noto Sans KR',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+  body::before {
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity:.5;
+  }
+  /* blueprint grid bg */
+  body::after {
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(#4D9FFF08 1px, transparent 1px),
+      linear-gradient(90deg, #4D9FFF08 1px, transparent 1px);
+    background-size:48px 48px;
+  }
+  .orb { position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(90px);opacity:.13;animation:drift 20s ease-in-out infinite alternate; }
+  .orb-1 { width:540px;height:540px;background:var(--blue);top:-170px;left:-130px; }
+  .orb-2 { width:400px;height:400px;background:var(--neon);opacity:.07;bottom:-130px;right:-90px;animation-delay:-8s; }
+  .orb-3 { width:320px;height:320px;background:var(--cyan);top:48%;left:58%;animation-delay:-4s; }
+  @keyframes drift { from{transform:translate(0,0)scale(1)} to{transform:translate(28px,22px)scale(1.06)} }
+
+  .wrap { position:relative;z-index:1;max-width:1150px;margin:0 auto;padding:40px 20px 140px; }
+
+  /* HEADER */
+  .header { text-align:center;margin-bottom:34px; }
+  .badge {
+    display:inline-flex;align-items:center;gap:7px;
+    background:var(--neon-dim);border:1px solid #E8FF3A44;
+    border-radius:30px;padding:5px 15px;font-size:11px;font-weight:700;letter-spacing:2.5px;
+    color:var(--neon);margin-bottom:16px;animation:fadeDown .6s ease both;
+  }
+  h1 { font-family:'DM Serif Display',serif;font-size:clamp(28px,5vw,50px);line-height:1.15;margin-bottom:12px;animation:fadeDown .7s ease .1s both; }
+  h1 em { font-style:italic;color:var(--neon);text-shadow:0 0 30px #E8FF3A44; }
+  .sub { color:var(--muted);font-size:14px;animation:fadeDown .7s ease .2s both;line-height:1.8; }
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-14px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(16px)}  to{opacity:1;transform:translateY(0)} }
+
+  /* INPUT */
+  .input-panel {
+    background:var(--surface);border:1px solid var(--border);border-radius:22px;
+    padding:26px;margin-bottom:26px;animation:fadeUp .7s ease .3s both;
+    box-shadow:0 20px 60px #00000044;
+  }
+  .input-label { font-size:12px;font-weight:700;letter-spacing:1px;color:var(--sky);margin-bottom:10px; }
+  textarea {
+    width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:14px;
+    color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:15px;line-height:1.7;
+    padding:15px 17px;resize:vertical;min-height:90px;transition:border-color .25s, box-shadow .25s;
+  }
+  textarea:focus { outline:none;border-color:var(--neon);box-shadow:0 0 0 3px #E8FF3A1A; }
+  textarea::placeholder { color:var(--muted);opacity:.55; }
+  .row { display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center; }
+  .examples { display:flex;gap:6px;flex-wrap:wrap;flex:1; }
+  .ex-btn {
+    background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:20px;
+    padding:6px 13px;font-size:11px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .2s;white-space:nowrap;
+  }
+  .ex-btn:hover { border-color:var(--neon);color:var(--neon); }
+  .gen-btn {
+    background:var(--neon);color:#050B1E;border:none;border-radius:14px;
+    padding:14px 32px;font-size:14.5px;font-weight:900;font-family:'Noto Sans KR',sans-serif;
+    cursor:pointer;white-space:nowrap;transition:all .25s;
+    box-shadow:0 0 24px #E8FF3A33, 0 6px 20px #00000055;
+  }
+  .gen-btn:hover { box-shadow:0 0 40px #E8FF3A55, 0 6px 24px #00000066;transform:translateY(-1px); }
+  .gen-btn:disabled { background:var(--border);color:var(--muted);cursor:not-allowed;box-shadow:none;transform:none; }
+  .error-msg { color:#FF7B7B;font-size:13px;margin-top:8px; }
+
+  /* ===== PROGRESS ===== */
+  .progress { display:none;margin-bottom:30px;animation:fadeUp .5s ease both; }
+  .progress.show { display:block; }
+  .prog-bar-track {
+    height:6px;background:var(--card);border-radius:10px;overflow:hidden;margin-bottom:14px;
+    border:1px solid var(--border);
+  }
+  .prog-bar {
+    height:100%;width:0%;border-radius:10px;
+    background:linear-gradient(90deg,var(--blue),var(--cyan),var(--neon));
+    transition:width .6s cubic-bezier(.4,0,.2,1);
+    box-shadow:0 0 14px #E8FF3A55;
+  }
+  .steps { display:flex;gap:8px;flex-wrap:wrap; }
+  .step {
+    flex:1;min-width:120px;text-align:center;
+    background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:11px 8px;transition:all .35s;position:relative;overflow:hidden;
+  }
+  .step .s-ico { font-size:17px;margin-bottom:4px;opacity:.45;transition:all .3s; }
+  .step .s-name { font-size:11.5px;font-weight:700;color:var(--muted);transition:color .3s; }
+  .step .s-st { font-size:10px;color:var(--muted);margin-top:4px;opacity:.7; }
+  .step.working { border-color:var(--neon);box-shadow:0 0 18px #E8FF3A22; }
+  .step.working .s-ico { opacity:1;animation:bounce 1s ease infinite; }
+  .step.working .s-name { color:var(--neon); }
+  .step.working .s-st { color:var(--neon);opacity:1; }
+  .step.working::before {
+    content:'';position:absolute;top:0;left:-100%;width:100%;height:2px;
+    background:linear-gradient(90deg,transparent,var(--neon),transparent);
+    animation:scan 1.4s linear infinite;
+  }
+  @keyframes scan { to{left:100%} }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+  .step.done { border-color:#4D9FFF55; }
+  .step.done .s-ico { opacity:1; }
+  .step.done .s-name { color:var(--blue); }
+  .step.done .s-st { color:var(--blue);opacity:1; }
+  .step.failed { border-color:#FF7B7B55; }
+  .step.failed .s-name,.step.failed .s-st { color:#FF7B7B; }
+
+  /* ===== RESULT SECTIONS ===== */
+  .result-sec {
+    display:none;margin-bottom:24px;
+    background:var(--surface);border:1px solid var(--border);border-radius:22px;
+    padding:26px;animation:fadeUp .5s ease both;
+    box-shadow:0 16px 48px #00000033;
+  }
+  .result-sec.show { display:block; }
+  .sec-hd { display:flex;align-items:center;gap:12px;margin-bottom:20px; }
+  .sec-hd .s-num {
+    font-family:'DM Serif Display',serif;font-style:italic;font-size:26px;
+    color:var(--neon);opacity:.85;width:40px;flex-shrink:0;text-align:center;
+  }
+  .sec-hd .s-title { font-weight:900;font-size:17px; }
+  .sec-hd .s-line { flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent); }
+
+  /* trend */
+  .trend-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px; }
+  .trend-card {
+    background:var(--card);border:1px solid #37D5FF2A;border-radius:14px;padding:16px 17px;
+    position:relative;transition:transform .2s;
+  }
+  .trend-card:hover { transform:translateY(-2px); }
+  .trend-card::before { content:'';position:absolute;top:0;left:0;bottom:0;width:3px;background:var(--cyan);border-radius:14px 0 0 14px; }
+  .trend-card .t-title { font-weight:700;font-size:14px;color:var(--cyan);margin-bottom:7px; }
+  .trend-card .t-desc { font-size:12.5px;line-height:1.75;opacity:.88; }
+  .kw-row { display:flex;gap:6px;flex-wrap:wrap;margin-top:14px; }
+  .kw { background:var(--neon-dim);color:var(--neon);border:1px solid #E8FF3A33;border-radius:20px;padding:4px 12px;font-size:11.5px;font-weight:700; }
+
+  /* market */
+  .stat-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px; }
+  .stat {
+    background:linear-gradient(160deg,var(--card),var(--card2));
+    border:1px solid #4D9FFF33;border-radius:14px;padding:17px 12px;text-align:center;
+  }
+  .stat .v { font-size:22px;font-weight:900;color:var(--neon);font-family:'DM Serif Display',serif;text-shadow:0 0 20px #E8FF3A33; }
+  .stat .l { font-size:11px;color:var(--sky);margin-top:5px;font-weight:600; }
+  .mk-body {
+    background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:17px 19px;font-size:13.5px;line-height:1.95;
+  }
+  .mk-body b { color:var(--neon); }
+
+  /* cases */
+  .case-list { display:flex;flex-direction:column;gap:10px; }
+  .case {
+    background:var(--card);border:1px solid #7C93FF2A;border-radius:14px;
+    padding:17px 19px;position:relative;transition:transform .2s;
+  }
+  .case:hover { transform:translateX(3px); }
+  .case .c-num { position:absolute;top:14px;right:18px;font-family:'DM Serif Display',serif;font-size:30px;color:#7C93FF2E;font-style:italic; }
+  .case .c-name { font-weight:900;font-size:15px;color:var(--indigo);margin-bottom:8px; }
+  .case .c-row { font-size:12.5px;line-height:1.85;margin-top:5px; }
+  .case .c-label {
+    display:inline-block;font-size:10px;font-weight:700;color:var(--indigo);
+    background:#7C93FF1C;border-radius:6px;padding:1px 9px;margin-right:8px;letter-spacing:.5px;
+  }
+
+  /* PSPS */
+  .psps-flow { display:flex;flex-direction:column; }
+  .psps-step { background:var(--card);border:1px solid var(--border);border-radius:14px;padding:17px 19px;position:relative; }
+  .psps-step + .psps-step { margin-top:28px; }
+  .psps-step + .psps-step::before {
+    content:'▼';position:absolute;top:-23px;left:50%;transform:translateX(-50%);
+    color:var(--neon);font-size:12px;opacity:.7;
+  }
+  .psps-step .p-tag {
+    display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:900;
+    letter-spacing:1.5px;border-radius:8px;padding:4px 12px;margin-bottom:10px;
+  }
+  .psps-step .p-quote { font-size:11.5px;opacity:.7;font-style:italic;font-weight:500;letter-spacing:0; }
+  .psps-step .p-body { font-size:14px;line-height:1.95; }
+  .psps-1 { border-left:3px solid var(--sky); }    .psps-1 .p-tag { background:#9BD1FF1C;color:var(--sky); }
+  .psps-2 { border-left:3px solid var(--cyan); }   .psps-2 .p-tag { background:#37D5FF1C;color:var(--cyan); }
+  .psps-3 { border-left:3px solid var(--indigo); } .psps-3 .p-tag { background:#7C93FF1C;color:var(--indigo); }
+  .psps-4 { border-left:3px solid var(--neon);box-shadow:0 0 28px #E8FF3A11; } .psps-4 .p-tag { background:var(--neon-dim);color:var(--neon); }
+  .psps-final {
+    margin-top:20px;padding:18px 22px;text-align:center;
+    background:linear-gradient(135deg,#E8FF3A10,#4D9FFF10);
+    border:1px solid #E8FF3A44;border-radius:16px;
+    color:var(--neon);font-weight:900;font-size:16px;line-height:1.7;
+    text-shadow:0 0 24px #E8FF3A33;
+  }
+
+  /* CANVAS */
+  .col-labels { display:grid;grid-template-columns:1fr 60px 1fr;gap:10px;margin-bottom:8px;text-align:center; }
+  .col-label { display:inline-block;padding:4px 15px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:1px; }
+  .col-label.vm { background:#37D5FF1C;color:var(--cyan);border:1px solid #37D5FF44; }
+  .col-label.cp { background:var(--neon-dim);color:var(--neon);border:1px solid #E8FF3A44; }
+  .canvas-grid { display:grid;grid-template-columns:1fr 60px 1fr;gap:10px;align-items:stretch; }
+  .col-cards { display:flex;flex-direction:column;gap:8px; }
+  .vc-card { background:var(--card);border-radius:13px;padding:14px 15px;flex:1;min-height:118px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden; }
+  .vc-card::before { content:'';position:absolute;top:0;left:0;right:0;height:3px; }
+  .vc-hd { display:flex;align-items:center;gap:8px; }
+  .vc-icon { font-size:15px; }
+  .vc-title { font-weight:700;font-size:12.5px; }
+  .tags { display:flex;flex-wrap:wrap;gap:4px;flex:1;align-content:flex-start; }
+  .tag {
+    display:inline-block;border-radius:20px;padding:4px 11px;font-size:12px;font-weight:500;
+    line-height:1.5;word-break:keep-all;animation:popIn .3s ease both;
+    cursor:pointer;transition:transform .15s,filter .15s,box-shadow .15s;user-select:none;
+  }
+  .tag:hover { transform:translateY(-2px);filter:brightness(1.2); }
+  .tag.selected { box-shadow:0 0 0 2px var(--neon),0 0 16px #E8FF3A44;transform:scale(1.06); }
+  .tag.selected::after { content:' ✓';font-size:10px; }
+  @keyframes popIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:scale(1)} }
+  .center-col { display:flex;align-items:center;justify-content:center; }
+  .fit-orb {
+    width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:18px;background:var(--neon);color:#050B1E;
+    box-shadow:0 0 30px #E8FF3A55;animation:orbPulse 2s ease-in-out infinite;
+  }
+  @keyframes orbPulse { 0%,100%{box-shadow:0 0 18px #E8FF3A44} 50%{box-shadow:0 0 44px #E8FF3A77} }
+  .canvas-hint { text-align:center;margin-top:13px;color:var(--muted);font-size:11.5px; }
+  .canvas-hint strong { color:var(--neon); }
+
+  .cv-1::before { background:var(--cyan); }   .cv-1 .vc-title { color:var(--cyan); }   .cv-1 .tag { color:var(--cyan);background:#37D5FF16;border:1px solid #37D5FF33; }
+  .cv-2::before { background:var(--blue); }   .cv-2 .vc-title { color:var(--blue); }   .cv-2 .tag { color:var(--blue);background:#4D9FFF16;border:1px solid #4D9FFF33; }
+  .cv-3::before { background:var(--mint); }   .cv-3 .vc-title { color:var(--mint); }   .cv-3 .tag { color:var(--mint);background:#4AF2C816;border:1px solid #4AF2C833; }
+  .cv-4::before { background:var(--neon); }   .cv-4 .vc-title { color:var(--neon); }   .cv-4 .tag { color:var(--neon);background:#E8FF3A14;border:1px solid #E8FF3A33; }
+  .cv-5::before { background:var(--sky); }    .cv-5 .vc-title { color:var(--sky); }    .cv-5 .tag { color:var(--sky);background:#9BD1FF16;border:1px solid #9BD1FF33; }
+  .cv-6::before { background:var(--indigo); } .cv-6 .vc-title { color:var(--indigo); } .cv-6 .tag { color:var(--indigo);background:#7C93FF16;border:1px solid #7C93FF33; }
+
+  /* BLUEPRINT (final map) */
+  .bp-hub { text-align:center;margin-bottom:22px; }
+  .bp-core {
+    display:inline-block;padding:20px 38px;
+    background:linear-gradient(135deg,#E8FF3A14,#4D9FFF14);
+    border:2px solid var(--neon);border-radius:22px;
+    box-shadow:0 0 44px #E8FF3A22;
+  }
+  .bp-core .bc-label { font-size:10px;font-weight:900;letter-spacing:3px;color:var(--neon);margin-bottom:6px; }
+  .bp-core .bc-name { font-family:'DM Serif Display',serif;font-size:22px;line-height:1.4; }
+  .bp-tagline { margin-top:13px;color:var(--sky);font-size:13.5px;font-style:italic; }
+  .bp-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:10px; }
+  .bp-node { background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px 16px;position:relative; }
+  .bp-node::before {
+    content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+    width:2px;height:9px;
+    background:repeating-linear-gradient(to bottom,#E8FF3A55 0,#E8FF3A55 3px,transparent 3px,transparent 6px);
+  }
+  .bp-node .bn-cat { font-size:11.5px;font-weight:900;letter-spacing:.8px;margin-bottom:10px; }
+  .bp-node .bn-items { display:flex;flex-direction:column;gap:6px; }
+  .bp-node .bn-item { font-size:12.5px;line-height:1.65;padding-left:15px;position:relative;opacity:.92; }
+
+  /* skeleton */
+  .skel-block { height:80px;border-radius:14px;background:var(--card2);animation:pulse 1.4s ease-in-out infinite;margin-bottom:8px; }
+  @keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:.6} }
+
+  /* FAB & MODAL */
+  .fab {
+    position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);
+    z-index:100;display:flex;align-items:center;gap:10px;
+    background:var(--neon);color:#050B1E;border:none;border-radius:50px;
+    padding:16px 34px;font-size:15px;font-weight:900;font-family:'Noto Sans KR',sans-serif;
+    cursor:pointer;white-space:nowrap;
+    box-shadow:0 0 34px #E8FF3A44,0 10px 32px #00000066;
+    transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;pointer-events:none;
+  }
+  .fab.visible { transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto; }
+  .fab:hover { box-shadow:0 0 50px #E8FF3A66,0 10px 32px #00000077; }
+
+  .overlay {
+    position:fixed;inset:0;z-index:200;background:rgba(3,7,18,.9);backdrop-filter:blur(14px);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    opacity:0;pointer-events:none;transition:opacity .3s;
+  }
+  .overlay.open { opacity:1;pointer-events:auto; }
+  .modal {
+    background:var(--surface);border:1px solid var(--border);border-radius:26px;
+    width:100%;max-width:760px;max-height:90vh;display:flex;flex-direction:column;
+    transform:translateY(28px) scale(.97);transition:transform .35s cubic-bezier(.34,1.56,.64,1);overflow:hidden;
+  }
+  .overlay.open .modal { transform:translateY(0) scale(1); }
+  .modal-hd { padding:22px 26px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0; }
+  .modal-title { font-weight:900;font-size:17px; }
+  .modal-title em { color:var(--neon);font-style:normal; }
+  .modal-close { background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:50%;width:33px;height:33px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .2s; }
+  .modal-close:hover { border-color:var(--neon);color:var(--neon); }
+  .modal-body { flex:1;overflow-y:auto;padding:20px 26px; }
+  .modal-body::-webkit-scrollbar { width:4px; }
+  .modal-body::-webkit-scrollbar-thumb { background:var(--border);border-radius:4px; }
+  .report-pre {
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:26px;font-size:13px;line-height:1.9;white-space:pre-wrap;
+    font-family:'Noto Sans KR',sans-serif;
+  }
+  .modal-ft { padding:16px 26px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;flex-shrink:0; }
+  .btn-close2 { background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:11px;padding:11px 19px;font-size:13px;font-weight:600;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .2s; }
+  .btn-close2:hover { border-color:var(--muted);color:var(--text); }
+  .btn-copy {
+    background:var(--neon);color:#050B1E;border:none;border-radius:11px;padding:11px 26px;
+    font-size:13px;font-weight:900;font-family:'Noto Sans KR',sans-serif;cursor:pointer;
+    transition:all .25s;display:flex;align-items:center;gap:6px;
+    box-shadow:0 0 20px #E8FF3A33;
+  }
+  .btn-copy:hover { box-shadow:0 0 34px #E8FF3A55; }
+  .btn-copy.copied { background:var(--mint);box-shadow:0 0 20px #4AF2C844; }
+
+  @media (max-width:680px) {
+    .canvas-grid,.col-labels { grid-template-columns:1fr; }
+    .center-col { height:44px; }
+    .steps { flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="wrap">
+
+  <header class="header">
+    <div class="badge">✦ UNPERSONAL · 커리어공작소</div>
+    <h1>나만의 퍼스널 브랜드<br><em>설계도</em>를 그려드립니다</h1>
+    <p class="sub">아이디어 한 줄이면 충분합니다.<br>트렌드부터 시장, 성공 사례, 가치 제안까지 — 브랜드 전략 한 장이 완성됩니다.</p>
+  </header>
+
+  <div class="input-panel">
+    <div class="input-label">💡 나의 경험 · 전문성 · 하고 싶은 일을 자유롭게 적어주세요</div>
+    <textarea id="inputText" placeholder="예) 15년차 공무원 출신, 퇴직 후 경력전환자를 위한 AI 활용 커리어 코칭을 하고 싶습니다" rows="3"></textarea>
+    <div class="row">
+      <div class="examples">
+        <button class="ex-btn" onclick="setEx(this)">퇴직 공무원 AI 커리어 코치</button>
+        <button class="ex-btn" onclick="setEx(this)">육아맘 재능수익화 멘토</button>
+        <button class="ex-btn" onclick="setEx(this)">소상공인 AI 브랜딩 튜터</button>
+      </div>
+      <button class="gen-btn" id="genBtn" onclick="runPipeline()">✦ 설계 시작하기</button>
+    </div>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress" id="pipeline">
+    <div class="prog-bar-track"><div class="prog-bar" id="progBar"></div></div>
+    <div class="steps" id="agents"></div>
+  </div>
+
+  <!-- 1. TREND -->
+  <div class="result-sec" id="sec-trend">
+    <div class="sec-hd">
+      <div class="s-num">01</div>
+      <div class="s-title">📡 지금 뜨는 트렌드</div>
+      <div class="s-line"></div>
+    </div>
+    <div id="trendBody"><div class="skel-block"></div><div class="skel-block"></div></div>
+  </div>
+
+  <!-- 2. MARKET -->
+  <div class="result-sec" id="sec-market">
+    <div class="sec-hd">
+      <div class="s-num">02</div>
+      <div class="s-title">📊 시장 기회</div>
+      <div class="s-line"></div>
+    </div>
+    <div id="marketBody"><div class="skel-block"></div><div class="skel-block"></div></div>
+  </div>
+
+  <!-- 3. CASES -->
+  <div class="result-sec" id="sec-cases">
+    <div class="sec-hd">
+      <div class="s-num">03</div>
+      <div class="s-title">🏆 벤치마킹 성공 사례 3</div>
+      <div class="s-line"></div>
+    </div>
+    <div id="casesBody"><div class="skel-block"></div><div class="skel-block"></div><div class="skel-block"></div></div>
+  </div>
+
+  <!-- 4. PSPS -->
+  <div class="result-sec" id="sec-psps">
+    <div class="sec-hd">
+      <div class="s-num">04</div>
+      <div class="s-title">🎯 고객의 진짜 문제, 그리고 나의 답</div>
+      <div class="s-line"></div>
+    </div>
+    <div id="pspsBody"><div class="skel-block"></div><div class="skel-block"></div></div>
+  </div>
+
+  <!-- 5. CANVAS -->
+  <div class="result-sec" id="sec-canvas">
+    <div class="sec-hd">
+      <div class="s-num">05</div>
+      <div class="s-title">🗺️ 가치 제안 캔버스</div>
+      <div class="s-line"></div>
+    </div>
+    <div id="canvasBody"><div class="skel-block"></div><div class="skel-block"></div></div>
+  </div>
+
+  <!-- 6. BLUEPRINT -->
+  <div class="result-sec" id="sec-onto">
+    <div class="sec-hd">
+      <div class="s-num">06</div>
+      <div class="s-title">✦ 나만의 브랜드 설계도</div>
+      <div class="s-line"></div>
+    </div>
+    <div id="ontoBody"><div class="skel-block"></div><div class="skel-block"></div></div>
+  </div>
+
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openModal()">📋 한 장 보고서 만들기</button>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">📄 퍼스널 브랜드 <em>설계 보고서</em></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body"><div class="report-pre" id="reportPre"></div></div>
+    <div class="modal-ft">
+      <button class="btn-close2" onclick="closeModal()">닫기</button>
+      <button class="btn-copy" id="copyBtn" onclick="copyReport()"><span>📋</span> 전체 복사</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const API_URL = 'https://api.anthropic.com/v1/messages';
+const MODEL = 'claude-sonnet-4-20250514';
+
+const STEPS = [
+  { id:'trend',  icon:'📡', name:'트렌드' },
+  { id:'market', icon:'📊', name:'시장 기회' },
+  { id:'cases',  icon:'🏆', name:'성공 사례' },
+  { id:'psps',   icon:'🎯', name:'가치 제안' },
+  { id:'canvas', icon:'🗺️', name:'캔버스' },
+  { id:'onto',   icon:'✦',  name:'설계도' },
+];
+
+const CANVAS_SECTIONS = [
+  { key:'products',      icon:'📦', label:'제품 & 서비스', cls:'cv-1' },
+  { key:'painRelievers', icon:'💊', label:'고민 해결',     cls:'cv-2' },
+  { key:'gainCreators',  icon:'🚀', label:'기대 이상',     cls:'cv-3' },
+  { key:'jobs',          icon:'🎯', label:'고객이 원하는 일', cls:'cv-4' },
+  { key:'pains',         icon:'😣', label:'고객의 고민',   cls:'cv-5' },
+  { key:'gains',         icon:'✨', label:'고객이 얻는 것', cls:'cv-6' },
+];
+
+const EXAMPLES = {
+  '퇴직 공무원 AI 커리어 코치': '15년차 공무원 출신으로, 퇴직 후 경력전환을 준비하는 40~50대를 위한 AI 활용 커리어 코칭 브랜드를 만들고 싶습니다',
+  '육아맘 재능수익화 멘토': '경력단절 육아맘들이 자신의 재능을 온라인 수익으로 연결하도록 돕는 재능수익화 멘토가 되고 싶습니다',
+  '소상공인 AI 브랜딩 튜터': '소상공인들이 AI 도구로 직접 브랜딩과 마케팅을 할 수 있게 가르치는 AI 브랜딩 튜터로 활동하고 싶습니다',
+};
+
+/* ================= STATE ================= */
+let idea = '';
+let R = { trend:null, market:null, cases:null, psps:null, canvas:null, onto:null };
+let selectedTags = [];
+let doneCount = 0;
+
+function setEx(btn) {
+  document.getElementById('inputText').value = EXAMPLES[btn.textContent.trim()] || btn.textContent;
+  document.getElementById('inputText').focus();
+}
+document.addEventListener('keydown', e => {
+  if ((e.metaKey||e.ctrlKey) && e.key==='Enter') runPipeline();
+  if (e.key==='Escape') closeModal();
+});
+
+/* ================= API ================= */
+async function callClaude(prompt, useSearch=false) {
+  const body = { model:MODEL, max_tokens:2000, messages:[{role:'user',content:prompt}] };
+  if (useSearch) body.tools = [{ type:'web_search_20250305', name:'web_search' }];
+  const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+  if (!res.ok) throw new Error('HTTP '+res.status);
+  const data = await res.json();
+  return (data.content||[]).filter(b=>b.type==='text').map(b=>b.text||'').join('\n');
+}
+function extractJSON(raw) {
+  const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
+  if (s===-1||e===-1) throw new Error('no json');
+  return JSON.parse(raw.slice(s,e+1));
+}
+
+/* ================= PROGRESS UI ================= */
+function renderSteps() {
+  doneCount = 0;
+  document.getElementById('progBar').style.width = '0%';
+  document.getElementById('agents').innerHTML = STEPS.map(s => `
+    <div class="step" id="ag-${s.id}">
+      <div class="s-ico">${s.icon}</div>
+      <div class="s-name">${s.name}</div>
+      <div class="s-st">대기</div>
+    </div>`).join('');
+}
+function setStep(id, state, txt) {
+  const el = document.getElementById('ag-'+id);
+  if (!el) return;
+  el.classList.remove('working','done','failed');
+  if (state) el.classList.add(state);
+  el.querySelector('.s-st').textContent = txt;
+  if (state==='done' || state==='failed') {
+    doneCount++;
+    document.getElementById('progBar').style.width = Math.round(doneCount/STEPS.length*100)+'%';
+  }
+}
+
+/* ================= MAIN FLOW ================= */
+async function runPipeline() {
+  const input = document.getElementById('inputText').value.trim();
+  if (!input) return;
+  idea = input;
+  R = { trend:null, market:null, cases:null, psps:null, canvas:null, onto:null };
+  selectedTags = [];
+  document.getElementById('fab').classList.remove('visible');
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true; btn.textContent = '⏳ 설계 중...';
+  document.getElementById('errorMsg').textContent = '';
+
+  document.getElementById('pipeline').classList.add('show');
+  renderSteps();
+  ['trend','market','cases','psps','canvas','onto'].forEach(k => document.getElementById('sec-'+k).classList.remove('show'));
+
+  try {
+    /* 1. TREND */
+    setStep('trend','working','진행 중');
+    show('trend','<div class="skel-block"></div><div class="skel-block"></div>');
+    try {
+      const raw = await callClaude(
+`웹 검색을 활용해 다음 브랜드 아이디어와 관련된 2026년 최신 트렌드를 조사하세요.
+브랜드 아이디어: "${idea}"
+검색으로 최신 정보를 확인한 후, 최종 답변은 반드시 아래 JSON 형식으로만 출력하세요. JSON 앞뒤에 다른 설명 금지.
+{
+  "trends": [{"title":"트렌드명 (15자 이내)","desc":"설명 (60자 이내, 구체적 근거 포함)"}, ... 총 4개],
+  "keywords": ["핵심 키워드 5~7개"]
+}
+한국어로 작성하세요.`, true);
+      R.trend = extractJSON(raw);
+      renderTrend(); setStep('trend','done','완료');
+    } catch(e){ setStep('trend','failed','실패'); document.getElementById('trendBody').innerHTML = failHTML(); }
+
+    /* 2. MARKET */
+    setStep('market','working','진행 중');
+    show('market','<div class="skel-block"></div><div class="skel-block"></div>');
+    try {
+      const ctx = R.trend ? `참고 트렌드: ${R.trend.trends.map(t=>t.title).join(', ')}` : '';
+      const raw = await callClaude(
+`웹 검색을 활용해 다음 브랜드 아이디어의 시장을 조사하세요.
+브랜드 아이디어: "${idea}"
+${ctx}
+검색으로 확인 후, 최종 답변은 반드시 아래 JSON 형식으로만 출력하세요.
+{
+  "stats": [{"value":"수치 (예: 3.2조원)","label":"지표명 (12자 이내)"}, ... 총 3개 (시장규모/성장률/타겟규모 등)],
+  "analysis": "시장 현황·경쟁 구도·진입 기회 분석 (200자 이내, 문장형)",
+  "opportunity": "가장 유망한 틈새 기회 한 문장 (60자 이내)"
+}
+수치는 검색 근거 기반, 확인 불가 시 합리적 추정임을 표기. 한국어로 작성하세요.`, true);
+      R.market = extractJSON(raw);
+      renderMarket(); setStep('market','done','완료');
+    } catch(e){ setStep('market','failed','실패'); document.getElementById('marketBody').innerHTML = failHTML(); }
+
+    /* 3. CASES */
+    setStep('cases','working','진행 중');
+    show('cases','<div class="skel-block"></div><div class="skel-block"></div><div class="skel-block"></div>');
+    try {
+      const raw = await callClaude(
+`웹 검색을 활용해 다음 브랜드 아이디어와 유사한 분야에서 성공한 대표 사례(국내외 퍼스널 브랜드, 크리에이터, 1인 기업 등) 3가지를 찾으세요.
+브랜드 아이디어: "${idea}"
+검색으로 확인 후, 최종 답변은 반드시 아래 JSON 형식으로만 출력하세요.
+{
+  "cases": [{"name":"사례명","summary":"어떤 브랜드인지 (50자 이내)","strategy":"핵심 성공 전략 (60자 이내)","takeaway":"내 브랜드에 적용할 교훈 (60자 이내)"}, ... 총 3개]
+}
+한국어로 작성하세요.`, true);
+      R.cases = extractJSON(raw);
+      renderCases(); setStep('cases','done','완료');
+    } catch(e){ setStep('cases','failed','실패'); document.getElementById('casesBody').innerHTML = failHTML(); }
+
+    /* 4. PSPS */
+    setStep('psps','working','진행 중');
+    show('psps','<div class="skel-block"></div><div class="skel-block"></div>');
+    try {
+      const ctx = [
+        R.trend ? `트렌드: ${R.trend.trends.map(t=>t.title).join(', ')}` : '',
+        R.market ? `시장 기회: ${R.market.opportunity}` : '',
+        R.cases ? `벤치마킹 교훈: ${R.cases.cases.map(c=>c.takeaway).join(' / ')}` : '',
+      ].filter(Boolean).join('\n');
+      const raw = await callClaude(
+`PSPS 카피라이팅 구조로 고객의 진짜 문제를 발굴하고 가치 제안을 설계하세요.
+브랜드 아이디어: "${idea}"
+${ctx}
+
+PSPS 구조:
+- P(문제제기): 고객이 해결하고 싶어하는 문제 부각 → "내 이야기야!"
+- S(해결책 언급): 이상적인 대책 언급 → "맞아, 그게 정답이지"
+- P(포인트): 그 대책의 현실적 어려움 → "근데 그게 너무 힘들잖아"
+- S(솔루션): 내 브랜드가 최적의 해결책 → "세상에, 이런 방법이 있었어?"
+
+반드시 아래 JSON 형식으로만 출력하세요.
+{
+  "p1":"문제제기 (고객의 진짜 고통을 생생하게, 90자 이내)",
+  "s1":"이상적 해결책 (90자 이내)",
+  "p2":"그 해결책의 현실적 어려움 (90자 이내)",
+  "s2":"내 브랜드만의 솔루션 (90자 이내)",
+  "oneLiner":"최종 가치 제안 — [타겟]이 [문제]를 [방법]으로 해결하도록 돕는다 형식 (60자 이내)"
+}
+한국어, 고객에게 직접 말하는 어투로 작성하세요.`);
+      R.psps = extractJSON(raw);
+      renderPSPS(); setStep('psps','done','완료');
+    } catch(e){ setStep('psps','failed','실패'); document.getElementById('pspsBody').innerHTML = failHTML(); }
+
+    /* 5. CANVAS */
+    setStep('canvas','working','진행 중');
+    show('canvas','<div class="skel-block"></div><div class="skel-block"></div>');
+    try {
+      const ctx = R.psps ? `핵심 가치 제안: ${R.psps.oneLiner}` : '';
+      const raw = await callClaude(
+`가치 제안 캔버스(Value Proposition Canvas)를 작성하세요.
+브랜드 아이디어: "${idea}"
+${ctx}
+반드시 아래 JSON 형식으로만 출력하세요.
+{
+  "products": ["제품/서비스 4~5개, 각 15자 이내"],
+  "painRelievers": ["고통 해소 방법 4~5개, 각 18자 이내"],
+  "gainCreators": ["기대 초과 요소 4~5개, 각 18자 이내"],
+  "jobs": ["고객 과업 4~5개, 각 18자 이내"],
+  "pains": ["고객 고민 4~5개, 각 18자 이내"],
+  "gains": ["고객이 얻는 것 4~5개, 각 18자 이내"]
+}
+구체적이고 실질적으로, 한국어로 작성하세요.`);
+      R.canvas = extractJSON(raw);
+      renderCanvas(); setStep('canvas','done','완료');
+    } catch(e){ setStep('canvas','failed','실패'); document.getElementById('canvasBody').innerHTML = failHTML(); }
+
+    /* 6. BLUEPRINT */
+    setStep('onto','working','진행 중');
+    show('onto','<div class="skel-block"></div><div class="skel-block"></div>');
+    try {
+      const ctx = [
+        R.trend ? `트렌드 키워드: ${(R.trend.keywords||[]).join(', ')}` : '',
+        R.market ? `시장 기회: ${R.market.opportunity}` : '',
+        R.psps ? `가치 제안: ${R.psps.oneLiner}` : '',
+      ].filter(Boolean).join('\n');
+      const raw = await callClaude(
+`앞선 분석을 종합해 퍼스널 브랜드의 전략 구조를 설계하세요.
+브랜드 아이디어: "${idea}"
+${ctx}
+반드시 아래 JSON 형식으로만 출력하세요.
+{
+  "coreIdentity": "브랜드 핵심 정체성 한 줄 (25자 이내)",
+  "tagline": "브랜드 슬로건 (30자 이내)",
+  "nodes": [
+    {"category":"🎓 나의 무기 (전문성)","items":["보유 전문성/경험 3개, 각 20자 이내"]},
+    {"category":"👥 나의 고객","items":["핵심 고객군 3개, 각 20자 이내"]},
+    {"category":"💎 대표 상품","items":["대표 상품/서비스 3개, 각 20자 이내"]},
+    {"category":"📢 알리는 채널","items":["추천 채널·콘텐츠 3개, 각 20자 이내"]},
+    {"category":"🤝 함께할 파트너","items":["협업 대상 3개, 각 20자 이내"]},
+    {"category":"🧭 남다른 이유","items":["차별화 요소 3개, 각 20자 이내"]}
+  ]
+}
+한국어로 작성하세요.`);
+      R.onto = extractJSON(raw);
+      renderOnto(); setStep('onto','done','완료');
+    } catch(e){ setStep('onto','failed','실패'); document.getElementById('ontoBody').innerHTML = failHTML(); }
+
+    document.getElementById('fab').classList.add('visible');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✦ 설계 시작하기';
+  }
+}
+
+function show(key, skeletonHTML) {
+  document.getElementById('sec-'+key).classList.add('show');
+  document.getElementById(key+'Body').innerHTML = skeletonHTML;
+}
+function failHTML() {
+  return '<div style="text-align:center;padding:20px;color:#FF7B7B;font-size:13px">⚠️ 이 항목을 완성하지 못했습니다. 다시 시도해 주세요.</div>';
+}
+
+/* ================= RENDERERS ================= */
+function esc(s){ return String(s||'').replace(/</g,'&lt;'); }
+
+function renderTrend() {
+  const t = R.trend;
+  document.getElementById('trendBody').innerHTML = `
+    <div class="trend-grid">
+      ${t.trends.map(x=>`<div class="trend-card"><div class="t-title">📈 ${esc(x.title)}</div><div class="t-desc">${esc(x.desc)}</div></div>`).join('')}
+    </div>
+    <div class="kw-row">${(t.keywords||[]).map(k=>`<span class="kw"># ${esc(k)}</span>`).join('')}</div>`;
+}
+
+function renderMarket() {
+  const m = R.market;
+  document.getElementById('marketBody').innerHTML = `
+    <div class="stat-grid">
+      ${m.stats.map(s=>`<div class="stat"><div class="v">${esc(s.value)}</div><div class="l">${esc(s.label)}</div></div>`).join('')}
+    </div>
+    <div class="mk-body">${esc(m.analysis)}<br><br><b>✦ 나의 기회:</b> ${esc(m.opportunity)}</div>`;
+}
+
+function renderCases() {
+  const c = R.cases;
+  document.getElementById('casesBody').innerHTML = `
+    <div class="case-list">
+      ${c.cases.map((x,i)=>`
+        <div class="case">
+          <div class="c-num">0${i+1}</div>
+          <div class="c-name">${esc(x.name)}</div>
+          <div class="c-row"><span class="c-label">브랜드</span>${esc(x.summary)}</div>
+          <div class="c-row"><span class="c-label">전략</span>${esc(x.strategy)}</div>
+          <div class="c-row"><span class="c-label">배울 점</span>${esc(x.takeaway)}</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderPSPS() {
+  const p = R.psps;
+  document.getElementById('pspsBody').innerHTML = `
+    <div class="psps-flow">
+      <div class="psps-step psps-1">
+        <div class="p-tag">이런 고민 있으시죠 <span class="p-quote">"내 이야기야!"</span></div>
+        <div class="p-body">${esc(p.p1)}</div>
+      </div>
+      <div class="psps-step psps-2">
+        <div class="p-tag">이게 정답인 건 알아요 <span class="p-quote">"맞아, 그게 정답이지"</span></div>
+        <div class="p-body">${esc(p.s1)}</div>
+      </div>
+      <div class="psps-step psps-3">
+        <div class="p-tag">그런데 현실은 <span class="p-quote">"근데 그게 너무 힘들잖아"</span></div>
+        <div class="p-body">${esc(p.p2)}</div>
+      </div>
+      <div class="psps-step psps-4">
+        <div class="p-tag">그래서 준비했습니다 <span class="p-quote">"세상에, 이런 방법이 있었어?"</span></div>
+        <div class="p-body">${esc(p.s2)}</div>
+      </div>
+    </div>
+    <div class="psps-final">✦ ${esc(p.oneLiner)}</div>`;
+}
+
+function renderCanvas() {
+  const cv = R.canvas;
+  const card = s => `
+    <div class="vc-card ${s.cls}">
+      <div class="vc-hd"><span class="vc-icon">${s.icon}</span><span class="vc-title">${s.label}</span></div>
+      <div class="tags">${(cv[s.key]||[]).map((t,i)=>
+        `<span class="tag" data-key="${s.key}" data-text="${encodeURIComponent(t)}" style="animation-delay:${i*50}ms" onclick="toggleTag(this)">${esc(t)}</span>`
+      ).join('')}</div>
+    </div>`;
+  const L = CANVAS_SECTIONS.slice(0,3), Rt = CANVAS_SECTIONS.slice(3);
+  document.getElementById('canvasBody').innerHTML = `
+    <div class="col-labels">
+      <div><span class="col-label vm">내가 주는 가치</span></div><div></div>
+      <div><span class="col-label cp">고객의 마음</span></div>
+    </div>
+    <div class="canvas-grid">
+      <div class="col-cards">${L.map(card).join('')}</div>
+      <div class="center-col"><div class="fit-orb">✦</div></div>
+      <div class="col-cards">${Rt.map(card).join('')}</div>
+    </div>
+    <div class="canvas-hint">👆 중요한 항목을 <strong>클릭</strong>하면 보고서에 ★로 표시됩니다</div>`;
+}
+
+function renderOnto() {
+  const o = R.onto;
+  const colors = ['#37D5FF','#E8FF3A','#4D9FFF','#9BD1FF','#7C93FF','#4AF2C8'];
+  document.getElementById('ontoBody').innerHTML = `
+    <div class="bp-hub">
+      <div class="bp-core">
+        <div class="bc-label">MY BRAND</div>
+        <div class="bc-name">${esc(o.coreIdentity)}</div>
+      </div>
+      <div class="bp-tagline">"${esc(o.tagline)}"</div>
+    </div>
+    <div class="bp-grid">
+      ${o.nodes.map((n,i)=>{
+        const c = colors[i%colors.length];
+        return `<div class="bp-node" style="border-color:${c}33">
+          <div class="bn-cat" style="color:${c}">${esc(n.category)}</div>
+          <div class="bn-items">${(n.items||[]).map(it=>`<div class="bn-item"><span style="color:${c};position:absolute;left:0;font-size:7px;top:6px">◆</span>${esc(it)}</div>`).join('')}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+/* ================= TAG SELECT ================= */
+function toggleTag(el) {
+  const key = el.dataset.key, text = decodeURIComponent(el.dataset.text);
+  const sec = CANVAS_SECTIONS.find(s=>s.key===key);
+  const idx = selectedTags.findIndex(i=>i.key===key && i.text===text);
+  if (idx===-1) { el.classList.add('selected'); selectedTags.push({key,text,label:sec.label,icon:sec.icon}); }
+  else { el.classList.remove('selected'); selectedTags.splice(idx,1); }
+}
+
+/* ================= REPORT ================= */
+function buildReportText() {
+  const now = new Date();
+  const d = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+  const div = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+  const sub = '──────────────────────────────';
+  const L = [];
+
+  L.push(div, '✦ 퍼스널 브랜드 설계 보고서', div);
+  L.push(`나의 브랜드: ${idea}`, '');
+
+  if (R.trend) {
+    L.push('📡 1. 지금 뜨는 트렌드', sub);
+    R.trend.trends.forEach(t => L.push(`  📈 ${t.title}`, `     ${t.desc}`));
+    L.push(`  🔑 키워드: ${(R.trend.keywords||[]).join(', ')}`, '');
+  }
+  if (R.market) {
+    L.push('📊 2. 시장 기회', sub);
+    R.market.stats.forEach(s => L.push(`  • ${s.label}: ${s.value}`));
+    L.push(`  ${R.market.analysis}`);
+    L.push(`  ✦ 나의 기회: ${R.market.opportunity}`, '');
+  }
+  if (R.cases) {
+    L.push('🏆 3. 벤치마킹 성공 사례', sub);
+    R.cases.cases.forEach((c,i) => {
+      L.push(`  [사례 ${i+1}] ${c.name}`);
+      L.push(`    브랜드: ${c.summary}`);
+      L.push(`    전략: ${c.strategy}`);
+      L.push(`    배울 점: ${c.takeaway}`);
+    });
+    L.push('');
+  }
+  if (R.psps) {
+    L.push('🎯 4. 고객의 진짜 문제, 그리고 나의 답', sub);
+    L.push(`  [이런 고민 있으시죠]`, `    ${R.psps.p1}`);
+    L.push(`  [이게 정답인 건 알아요]`, `    ${R.psps.s1}`);
+    L.push(`  [그런데 현실은]`, `    ${R.psps.p2}`);
+    L.push(`  [그래서 준비했습니다]`, `    ${R.psps.s2}`);
+    L.push(`  ✦ 나의 가치 제안: ${R.psps.oneLiner}`, '');
+  }
+  if (R.canvas) {
+    L.push('🗺️ 5. 가치 제안 캔버스', sub);
+    CANVAS_SECTIONS.forEach(s => {
+      const items = R.canvas[s.key]||[];
+      if (!items.length) return;
+      L.push(`  ${s.icon} ${s.label}`);
+      items.forEach(t => {
+        const isSel = selectedTags.some(i=>i.key===s.key && i.text===t);
+        L.push(`    ${isSel ? '★' : '•'} ${t}${isSel ? '  ← 핵심' : ''}`);
+      });
+    });
+    L.push('');
+  }
+  if (R.onto) {
+    L.push('✦ 6. 나만의 브랜드 설계도', sub);
+    L.push(`  💠 브랜드 정체성: ${R.onto.coreIdentity}`);
+    L.push(`  💬 슬로건: "${R.onto.tagline}"`, '');
+    R.onto.nodes.forEach(n => {
+      L.push(`  ${n.category}`);
+      (n.items||[]).forEach(it => L.push(`    ◆ ${it}`));
+    });
+    L.push('');
+  }
+
+  L.push(`${d}  |  UNPERSONAL · 커리어공작소`, div);
+  return L.join('\n');
+}
+
+function openModal() {
+  document.getElementById('reportPre').textContent = buildReportText();
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  const btn = document.getElementById('copyBtn');
+  btn.classList.remove('copied'); btn.innerHTML = '<span>📋</span> 전체 복사';
+}
+function copyReport() {
+  const text = buildReportText();
+  const btn = document.getElementById('copyBtn');
+  const done = () => {
+    btn.classList.add('copied'); btn.innerHTML = '<span>✅</span> 복사 완료!';
+    setTimeout(()=>{ btn.classList.remove('copied'); btn.innerHTML='<span>📋</span> 전체 복사'; }, 2500);
+  };
+  navigator.clipboard.writeText(text).then(done).catch(()=>{
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    done();
+  });
+}
+</script>
+</body>
+</html>
