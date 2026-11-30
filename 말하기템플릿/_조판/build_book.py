@@ -1,7 +1,7 @@
 # 신국판(152x225mm) 조판용 docx 생성 + 쪽수 측정
 import re, glob, sys
 from docx import Document
-from docx.shared import Pt, Mm
+from docx.shared import Pt, Mm, RGBColor
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_LINE_SPACING
@@ -61,8 +61,13 @@ def body(paras):
             blank(); line(x.lstrip('> ').strip(),BODY,10.5,True,WD_ALIGN_PARAGRAPH.CENTER); blank()
         else:
             p=line(x.replace('\n',' '),BODY,10.5,indent=True); p.alignment=WD_ALIGN_PARAGRAPH.JUSTIFY
+def head(text,level,size,align=None):
+    p=doc.add_paragraph(style=f'Heading {level}')
+    if align: p.alignment=align
+    pf=p.paragraph_format; pf.space_before=Pt(0); pf.space_after=Pt(0); pf.keep_with_next=True
+    r=p.add_run(text); font(r,HEAD,size,True); r.font.color.rgb=RGBColor(0,0,0); return p
 def opener(label,title):
-    blank(4); line(label,HEAD,9,False); line(title,HEAD,15,True); blank(2)
+    blank(4); line(label,HEAD,9,False); head(title,2,15); blank(2)
 def workpage(work):
     pb(); blank(2); line('써 보기',HEAD,11,True); blank()
     for x in work:
@@ -88,17 +93,17 @@ for n,name,d,_ in PARTS:
     for f in sorted(glob.glob(f'{root}/{d}/0[1-9]_*.md')): line('    '+parse(f)[0])
     line('    첫 문장 카드')
 # 이 책을 읽는 법
-pb(); t,b,w=parse(f'{root}/00_이책을읽는법.md'); blank(2); line(t,HEAD,13,True); blank(); body(b)
+pb(); t,b,w=parse(f'{root}/00_이책을읽는법.md'); blank(2); head(t,1,13); blank(); body(b)
 # 프롤로그
-pb(); t,b,w=parse(f'{root}/00_프롤로그_말해야산다_초고.md'); opener('PROLOGUE',t.replace('프롤로그 — ','')); body(b)
+pb(); t,b,w=parse(f'{root}/00_프롤로그_말해야산다_초고.md'); blank(4); line('PROLOGUE',HEAD,9,False); head('프롤로그 — '+t.replace('프롤로그 — ',''),1,15); blank(2); body(b)
 for n,name,d,sub in PARTS:
-    pb(); blank(9); line(n,HEAD,11,False,WD_ALIGN_PARAGRAPH.CENTER); line(name,HEAD,20,True,WD_ALIGN_PARAGRAPH.CENTER)
+    pb(); blank(9); line(n,HEAD,11,False,WD_ALIGN_PARAGRAPH.CENTER); head(f'{n} {name}' if False else name,1,20,WD_ALIGN_PARAGRAPH.CENTER)
     blank(); line(sub,BODY,10,False,WD_ALIGN_PARAGRAPH.CENTER); pb()
-    t,b,w=parse(f'{root}/{d}/_여는글.md'); pb(); blank(2); line(t,HEAD,13,True); blank(); body(b)
+    t,b,w=parse(f'{root}/{d}/_여는글.md'); pb(); blank(2); head(t,2,13); blank(); body(b)
     for f in sorted(glob.glob(f'{root}/{d}/0[1-9]_*.md')):
         t,b,w=parse(f); pb(); num,_,tt=t.partition('. '); opener(f'{n} · {num}',tt); body(b)
         if w: workpage(w)
-    pb(); blank(9); line(f'{n} 첫 문장 카드',HEAD,15,True,WD_ALIGN_PARAGRAPH.CENTER); blank()
+    pb(); blank(9); head(f'{n} 첫 문장 카드',2,15,WD_ALIGN_PARAGRAPH.CENTER); blank()
     line('필요할 때 꺼내 쓰고, 내 말로 바꿔 써 보세요.',BODY,10,False,WD_ALIGN_PARAGRAPH.CENTER)
     bank=open(glob.glob(f'{root}/{d}/00_*.md')[0],encoding='utf-8').read().split('첫 문장 카드')[1].split('\n## ')[0]
     for l in bank.splitlines():
@@ -108,4 +113,5 @@ for n,name,d,sub in PARTS:
             line(c,BODY,12,True,WD_ALIGN_PARAGRAPH.CENTER); blank(3)
             line('내 말로 바꾸면',HEAD,9,False,WD_ALIGN_PARAGRAPH.CENTER); blank()
             for _ in range(4): line('_'*34,BODY,10.5,False,WD_ALIGN_PARAGRAPH.CENTER)
+cp=doc.core_properties; cp.title='말하기 템플릿'; cp.author='권기선'; cp.subject='AI보다 덜 똑똑한 인간의 말하기 연습'
 doc.save(out)
